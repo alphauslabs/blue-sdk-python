@@ -16,7 +16,7 @@ from alphausblue.billing.v1 import billing_pb2 as billing_dot_v1_dot_billing__pb
 from google.protobuf import empty_pb2 as google_dot_protobuf_dot_empty__pb2
 from protos import operation_pb2 as protos_dot_operation__pb2
 
-GRPC_GENERATED_VERSION = '1.85.4'
+GRPC_GENERATED_VERSION = '1.86.0'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
@@ -65,6 +65,11 @@ class BillingStub:
                 '/blueapi.billing.v1.Billing/CreateBillingGroupMerged',
                 request_serializer=billing_dot_v1_dot_billing__pb2.CreateBillingGroupMergedRequest.SerializeToString,
                 response_deserializer=billing_dot_v1_dot_billing__pb2.BillingGroup.FromString,
+                _registered_method=True)
+        self.ListBillingGroupAccessGroupMemberships = channel.unary_unary(
+                '/blueapi.billing.v1.Billing/ListBillingGroupAccessGroupMemberships',
+                request_serializer=billing_dot_v1_dot_billing__pb2.ListBillingGroupAccessGroupMembershipsRequest.SerializeToString,
+                response_deserializer=billing_dot_v1_dot_billing__pb2.ListBillingGroupAccessGroupMembershipsResponse.FromString,
                 _registered_method=True)
         self.DeleteBillinGroup = channel.unary_unary(
                 '/blueapi.billing.v1.Billing/DeleteBillinGroup',
@@ -845,6 +850,16 @@ class BillingServicer:
 
     def CreateBillingGroupMerged(self, request, context):
         """Registers a billing group with Merged Endpoints. Only available in Ripple. WORK IN PROGRESS
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListBillingGroupAccessGroupMemberships(self, request, context):
+        """Lists the access groups that contain a billing group, so callers can show
+        the impact before deleting it. Read-only and advisory; it does not change
+        memberships. Requires ModifyBillingGroup authorization on the billing group.
+        Only available in Ripple.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -1951,6 +1966,11 @@ def add_BillingServicer_to_server(servicer, server):
                     request_deserializer=billing_dot_v1_dot_billing__pb2.CreateBillingGroupMergedRequest.FromString,
                     response_serializer=billing_dot_v1_dot_billing__pb2.BillingGroup.SerializeToString,
             ),
+            'ListBillingGroupAccessGroupMemberships': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListBillingGroupAccessGroupMemberships,
+                    request_deserializer=billing_dot_v1_dot_billing__pb2.ListBillingGroupAccessGroupMembershipsRequest.FromString,
+                    response_serializer=billing_dot_v1_dot_billing__pb2.ListBillingGroupAccessGroupMembershipsResponse.SerializeToString,
+            ),
             'DeleteBillinGroup': grpc.unary_unary_rpc_method_handler(
                     servicer.DeleteBillinGroup,
                     request_deserializer=billing_dot_v1_dot_billing__pb2.DeleteBillingGroupRequest.FromString,
@@ -2811,6 +2831,33 @@ class Billing:
             '/blueapi.billing.v1.Billing/CreateBillingGroupMerged',
             billing_dot_v1_dot_billing__pb2.CreateBillingGroupMergedRequest.SerializeToString,
             billing_dot_v1_dot_billing__pb2.BillingGroup.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListBillingGroupAccessGroupMemberships(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/blueapi.billing.v1.Billing/ListBillingGroupAccessGroupMemberships',
+            billing_dot_v1_dot_billing__pb2.ListBillingGroupAccessGroupMembershipsRequest.SerializeToString,
+            billing_dot_v1_dot_billing__pb2.ListBillingGroupAccessGroupMembershipsResponse.FromString,
             options,
             channel_credentials,
             insecure,
