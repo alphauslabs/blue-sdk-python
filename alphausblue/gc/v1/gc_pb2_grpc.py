@@ -509,6 +509,7 @@ class GuaranteedCommitmentsServicer:
     def GetPurchasePlansDetails(self, request, context):
         """WORK-IN-PROGRESS: Retrieves full details of a specific purchase plan of a company.
         Includes the basic info, detailed metrics, commitment line items, covered infrastructure resource matches, and audit history.
+        Ripple callers must pass companyId as a query parameter.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
