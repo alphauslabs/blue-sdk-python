@@ -667,10 +667,14 @@ class GuaranteedCommitmentsServicer:
         raise NotImplementedError('Method not implemented!')
 
     def UpdateBillingGroupPurchaseNotification(self, request, context):
-        """Ripple only. Replaces a billing group's GC purchase notification setting. Newly added
+        """Ripple only. Updates a billing group's GC purchase notification setting. enabled and
+        notificationChannelIds replace the stored values; an omitted notifySubmitted or
+        notifyActivated keeps its stored value (true when nothing is stored). Newly added
         channel IDs must exist and belong to the caller's MSP; channels already saved are not
-        re-checked. When enabled, at least one channel must be enabled and have a destination.
-        Wave callers get PERMISSION_DENIED.
+        re-checked. When enabled, at least one channel must be enabled and have a destination,
+        and at least one of notifySubmitted and notifyActivated must be true after omitted
+        values are filled in; otherwise the call fails with INVALID_ARGUMENT and nothing is
+        stored. A disabled setting may have both false. Wave callers get PERMISSION_DENIED.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
