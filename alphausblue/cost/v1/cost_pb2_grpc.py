@@ -352,6 +352,11 @@ class CostStub:
                 request_serializer=cost_dot_v1_dot_cost__pb2.GetInvoiceReadinessRequest.SerializeToString,
                 response_deserializer=cost_dot_v1_dot_cost__pb2.GetInvoiceReadinessResponse.FromString,
                 _registered_method=True)
+        self.ListBillingGroupExchangeRates = channel.unary_unary(
+                '/blueapi.cost.v1.Cost/ListBillingGroupExchangeRates',
+                request_serializer=cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesRequest.SerializeToString,
+                response_deserializer=cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesResponse.FromString,
+                _registered_method=True)
         self.GetUtilization = channel.unary_unary(
                 '/blueapi.cost.v1.Cost/GetUtilization',
                 request_serializer=cost_dot_v1_dot_cost__pb2.GetUtilizationRequest.SerializeToString,
@@ -908,6 +913,19 @@ class CostServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ListBillingGroupExchangeRates(self, request, context):
+        """Wave only. Lists, for each billing group the caller can see, the exchange rate
+        of each month's invoice, plus the market rate for each month. Read-only.
+        The caller must be a Wave root user or a Wave access-group user; Ripple tokens get PermissionDenied.
+        Supported vendors: "aws", "gcp". Other vendors return Unimplemented.
+        The range is at most 12 months; `start_month` must be 2019-10 or later and `end_month` must not
+        be later than the current month (UTC). Invalid ranges return InvalidArgument.
+        Amounts are never returned.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def GetUtilization(self, request, context):
         """Get the utilization details for an organization (or MSP).
         """
@@ -1297,6 +1315,11 @@ def add_CostServicer_to_server(servicer, server):
                     servicer.GetInvoiceReadiness,
                     request_deserializer=cost_dot_v1_dot_cost__pb2.GetInvoiceReadinessRequest.FromString,
                     response_serializer=cost_dot_v1_dot_cost__pb2.GetInvoiceReadinessResponse.SerializeToString,
+            ),
+            'ListBillingGroupExchangeRates': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListBillingGroupExchangeRates,
+                    request_deserializer=cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesRequest.FromString,
+                    response_serializer=cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesResponse.SerializeToString,
             ),
             'GetUtilization': grpc.unary_unary_rpc_method_handler(
                     servicer.GetUtilization,
@@ -3029,6 +3052,33 @@ class Cost:
             '/blueapi.cost.v1.Cost/GetInvoiceReadiness',
             cost_dot_v1_dot_cost__pb2.GetInvoiceReadinessRequest.SerializeToString,
             cost_dot_v1_dot_cost__pb2.GetInvoiceReadinessResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListBillingGroupExchangeRates(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/blueapi.cost.v1.Cost/ListBillingGroupExchangeRates',
+            cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesRequest.SerializeToString,
+            cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesResponse.FromString,
             options,
             channel_credentials,
             insecure,
