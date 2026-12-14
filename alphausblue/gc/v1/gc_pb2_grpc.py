@@ -235,6 +235,16 @@ class GuaranteedCommitmentsStub:
                 request_serializer=gc_dot_v1_dot_gc__pb2.UpdateBillingGroupPurchaseNotificationRequest.SerializeToString,
                 response_deserializer=gc_dot_v1_dot_gc__pb2.BillingGroupPurchaseNotification.FromString,
                 _registered_method=True)
+        self.GetWavePurchaseNotification = channel.unary_unary(
+                '/blueapi.gc.v1.GuaranteedCommitments/GetWavePurchaseNotification',
+                request_serializer=gc_dot_v1_dot_gc__pb2.GetWavePurchaseNotificationRequest.SerializeToString,
+                response_deserializer=gc_dot_v1_dot_gc__pb2.WavePurchaseNotification.FromString,
+                _registered_method=True)
+        self.UpdateWavePurchaseNotification = channel.unary_unary(
+                '/blueapi.gc.v1.GuaranteedCommitments/UpdateWavePurchaseNotification',
+                request_serializer=gc_dot_v1_dot_gc__pb2.UpdateWavePurchaseNotificationRequest.SerializeToString,
+                response_deserializer=gc_dot_v1_dot_gc__pb2.WavePurchaseNotification.FromString,
+                _registered_method=True)
         self.ValidateBillingGroup = channel.unary_unary(
                 '/blueapi.gc.v1.GuaranteedCommitments/ValidateBillingGroup',
                 request_serializer=gc_dot_v1_dot_gc__pb2.ValidateBillingGroupRequest.SerializeToString,
@@ -681,6 +691,33 @@ class GuaranteedCommitmentsServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetWavePurchaseNotification(self, request, context):
+        """Wave only. Gets the calling Wave user's own GC notification setting. The user is the
+        sub-user when signed in as one, else the root user; no user or company ID is taken. When
+        none has been saved, the setting is disabled with notifySubmitted and notifyActivated true
+        and no channels. The user's Wave notification channels are listed by the Wave
+        notification API, not here. Ripple callers get PERMISSION_DENIED.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def UpdateWavePurchaseNotification(self, request, context):
+        """Wave only. Updates the calling Wave user's own GC notification setting. enabled and
+        notificationChannelIds replace the stored values; an omitted notifySubmitted or
+        notifyActivated keeps its stored value (true when nothing is stored). Newly added channel
+        IDs must be the caller's own Wave notification channels, enabled and with a destination;
+        channels already saved are not re-checked. When enabled, at least one selected channel must
+        be the caller's, enabled and have a destination, and at least one of notifySubmitted and
+        notifyActivated must be true after omitted values are filled in; otherwise the call fails
+        with INVALID_ARGUMENT and nothing is stored. A disabled setting may have no channels and
+        both false. Notifications are sent in the user's Wave language. Ripple callers get
+        PERMISSION_DENIED.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def ValidateBillingGroup(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
@@ -1051,6 +1088,16 @@ def add_GuaranteedCommitmentsServicer_to_server(servicer, server):
                     servicer.UpdateBillingGroupPurchaseNotification,
                     request_deserializer=gc_dot_v1_dot_gc__pb2.UpdateBillingGroupPurchaseNotificationRequest.FromString,
                     response_serializer=gc_dot_v1_dot_gc__pb2.BillingGroupPurchaseNotification.SerializeToString,
+            ),
+            'GetWavePurchaseNotification': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetWavePurchaseNotification,
+                    request_deserializer=gc_dot_v1_dot_gc__pb2.GetWavePurchaseNotificationRequest.FromString,
+                    response_serializer=gc_dot_v1_dot_gc__pb2.WavePurchaseNotification.SerializeToString,
+            ),
+            'UpdateWavePurchaseNotification': grpc.unary_unary_rpc_method_handler(
+                    servicer.UpdateWavePurchaseNotification,
+                    request_deserializer=gc_dot_v1_dot_gc__pb2.UpdateWavePurchaseNotificationRequest.FromString,
+                    response_serializer=gc_dot_v1_dot_gc__pb2.WavePurchaseNotification.SerializeToString,
             ),
             'ValidateBillingGroup': grpc.unary_unary_rpc_method_handler(
                     servicer.ValidateBillingGroup,
@@ -2229,6 +2276,60 @@ class GuaranteedCommitments:
             '/blueapi.gc.v1.GuaranteedCommitments/UpdateBillingGroupPurchaseNotification',
             gc_dot_v1_dot_gc__pb2.UpdateBillingGroupPurchaseNotificationRequest.SerializeToString,
             gc_dot_v1_dot_gc__pb2.BillingGroupPurchaseNotification.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetWavePurchaseNotification(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/blueapi.gc.v1.GuaranteedCommitments/GetWavePurchaseNotification',
+            gc_dot_v1_dot_gc__pb2.GetWavePurchaseNotificationRequest.SerializeToString,
+            gc_dot_v1_dot_gc__pb2.WavePurchaseNotification.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def UpdateWavePurchaseNotification(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/blueapi.gc.v1.GuaranteedCommitments/UpdateWavePurchaseNotification',
+            gc_dot_v1_dot_gc__pb2.UpdateWavePurchaseNotificationRequest.SerializeToString,
+            gc_dot_v1_dot_gc__pb2.WavePurchaseNotification.FromString,
             options,
             channel_credentials,
             insecure,
