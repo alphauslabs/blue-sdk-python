@@ -421,8 +421,8 @@ class GuaranteedCommitmentsServicer:
         raise NotImplementedError('Method not implemented!')
 
     def GetSavingsOpportunities(self, request, context):
-        """Gets the savings opportunity summary for RIs/SPs expiring within 90 days in billing groups that are
-        not Registered. Only available in Ripple.
+        """Gets the savings opportunity summary for billing groups that are not Registered: their RIs/SPs
+        expiring within 90 days, and their on-demand usage. Only available in Ripple.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
