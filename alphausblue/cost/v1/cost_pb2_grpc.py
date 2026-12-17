@@ -357,6 +357,31 @@ class CostStub:
                 request_serializer=cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesRequest.SerializeToString,
                 response_deserializer=cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesResponse.FromString,
                 _registered_method=True)
+        self.ListBudgetPeriods = channel.unary_unary(
+                '/blueapi.cost.v1.Cost/ListBudgetPeriods',
+                request_serializer=cost_dot_v1_dot_cost__pb2.ListBudgetPeriodsRequest.SerializeToString,
+                response_deserializer=cost_dot_v1_dot_cost__pb2.ListBudgetPeriodsResponse.FromString,
+                _registered_method=True)
+        self.GetBudgetPeriod = channel.unary_unary(
+                '/blueapi.cost.v1.Cost/GetBudgetPeriod',
+                request_serializer=cost_dot_v1_dot_cost__pb2.GetBudgetPeriodRequest.SerializeToString,
+                response_deserializer=cost_dot_v1_dot_cost__pb2.BudgetPeriod.FromString,
+                _registered_method=True)
+        self.CreateBudgetPeriod = channel.unary_unary(
+                '/blueapi.cost.v1.Cost/CreateBudgetPeriod',
+                request_serializer=cost_dot_v1_dot_cost__pb2.CreateBudgetPeriodRequest.SerializeToString,
+                response_deserializer=cost_dot_v1_dot_cost__pb2.BudgetPeriod.FromString,
+                _registered_method=True)
+        self.UpdateBudgetPeriod = channel.unary_unary(
+                '/blueapi.cost.v1.Cost/UpdateBudgetPeriod',
+                request_serializer=cost_dot_v1_dot_cost__pb2.UpdateBudgetPeriodRequest.SerializeToString,
+                response_deserializer=cost_dot_v1_dot_cost__pb2.BudgetPeriod.FromString,
+                _registered_method=True)
+        self.DeleteBudgetPeriod = channel.unary_unary(
+                '/blueapi.cost.v1.Cost/DeleteBudgetPeriod',
+                request_serializer=cost_dot_v1_dot_cost__pb2.DeleteBudgetPeriodRequest.SerializeToString,
+                response_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+                _registered_method=True)
         self.GetUtilization = channel.unary_unary(
                 '/blueapi.cost.v1.Cost/GetUtilization',
                 request_serializer=cost_dot_v1_dot_cost__pb2.GetUtilizationRequest.SerializeToString,
@@ -926,6 +951,160 @@ class CostServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ListBudgetPeriods(self, request, context):
+        """Wave only. Lists the caller's budgets whose period shares at least one month with
+        [start_month, end_month], ordered by `start_month`, then `id`.
+        The budgets are those of the caller's Wave root user, limited by the caller's role scope
+        (`ReadBudgets` / `ModifyBudgets` policies with key `account_id` or `group_id`); `scope` in the
+        response says whether the results were limited.
+        Supported vendors: "aws". Other vendors return Unimplemented.
+
+        Every error below carries one google.rpc.ErrorInfo with domain "blue.alphaus.cloud" and the
+        listed reason. Rejections by the gateway (HTTP 403 for a role without the permission) or by
+        the REST proxy before the service is called keep their existing bodies, without ErrorInfo.
+
+        [ERRORS]
+        - InvalidArgument:
+        - INVALID_MONTH: `start_month` or `end_month` is empty or not YYYY-MM.
+        - INVALID_PERIOD: `start_month` is after `end_month`.
+        - INVALID_PAGE_SIZE: `page_size` is negative.
+        - INVALID_PAGE_TOKEN: `page_token` is malformed or was issued for another filter.
+        - INVALID_ARGUMENT: any other malformed field.
+        - PermissionDenied:
+        - WAVE_USER_REQUIRED: the caller is not a Wave user (for example, a Ripple token).
+        - PERMISSION_CHECK_FAILED: the caller's permissions could not be read.
+        - Unimplemented:
+        - VENDOR_NOT_SUPPORTED: `vendor` is not supported.
+        - Internal:
+        - INTERNAL: unexpected failure.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def GetBudgetPeriod(self, request, context):
+        """Wave only. Gets one of the caller's budgets.
+        A budget of another root user, or outside the caller's role scope, returns NotFound, the same
+        as a missing one.
+
+        Errors carry ErrorInfo as described in ListBudgetPeriods.
+
+        [ERRORS]
+        - InvalidArgument:
+        - INVALID_ARGUMENT: `id` is empty or malformed.
+        - PermissionDenied:
+        - WAVE_USER_REQUIRED: the caller is not a Wave user (for example, a Ripple token).
+        - PERMISSION_CHECK_FAILED: the caller's permissions could not be read.
+        - NotFound:
+        - BUDGET_PERIOD_NOT_FOUND: no such budget for the caller.
+        - Internal:
+        - INTERNAL: unexpected failure.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def CreateBudgetPeriod(self, request, context):
+        """Wave only. Creates a budget for an account (`level` "account") or a cost center
+        (`level` "acctgroup") of the caller.
+        Two budgets for the same `vendor`, `level` and `target_id` may not share a month.
+        `request_id` makes the call safe to retry: a create whose `request_id` matches an existing
+        budget created with it returns that budget instead of creating another. Over REST, send it as
+        the `requestId` query parameter; a `requestId` key in the body is ignored.
+        Supported vendors: "aws". Other vendors return Unimplemented.
+
+        Errors carry ErrorInfo as described in ListBudgetPeriods.
+
+        [ERRORS]
+        - InvalidArgument:
+        - INVALID_MONTH: a month is not YYYY-MM.
+        - INVALID_PERIOD: `start_month` is after `end_month`, the period is longer than 120 months,
+        or `months` does not hold every month of the period exactly once.
+        - INVALID_AMOUNT: an amount is not a plain non-negative decimal, has more than 29 integer
+        digits, or has more fraction digits than the currency allows.
+        - INVALID_CURRENCY: `currency_code` is not "USD" or "JPY".
+        - INVALID_REQUEST_ID: `request_id` is not a UUID in its 36-character form.
+        - REQUEST_ID_REUSED: `request_id` was used for a budget with another `vendor`, `level` or
+        `target_id`.
+        - INVALID_ARGUMENT: any other malformed field.
+        - PermissionDenied:
+        - WAVE_USER_REQUIRED: the caller is not a Wave user (for example, a Ripple token).
+        - BUDGET_TARGET_OUT_OF_SCOPE: the target is outside the caller's role scope.
+        - PERMISSION_CHECK_FAILED: the caller's permissions could not be read.
+        - NotFound:
+        - TARGET_NOT_FOUND: the account or cost center does not belong to the caller.
+        - AlreadyExists:
+        - BUDGET_PERIOD_OVERLAP: another budget for the same target shares a month.
+        - Unimplemented:
+        - VENDOR_NOT_SUPPORTED: `vendor` is not supported.
+        - Internal:
+        - INTERNAL: unexpected failure.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def UpdateBudgetPeriod(self, request, context):
+        """Wave only. Updates one of the caller's budgets.
+        Applies the fields named in `update_mask` (proto or JSON names), or every field sent when it is
+        omitted. A change of `start_month`, `end_month` or `currency_code` must also send `months`:
+        amounts are never converted. `vendor`, `level` and `target_id` cannot change.
+        When `budget_period.etag` is set and the budget has changed since, the call fails with Aborted.
+
+        Errors carry ErrorInfo as described in ListBudgetPeriods.
+
+        [ERRORS]
+        - InvalidArgument:
+        - INVALID_MONTH: a month is not YYYY-MM.
+        - INVALID_PERIOD: the updated period is reversed or longer than 120 months, or `months` does
+        not hold every month of it exactly once.
+        - INVALID_AMOUNT: an amount is not a plain non-negative decimal, has more than 29 integer
+        digits, or has more fraction digits than the currency allows.
+        - INVALID_CURRENCY: `currency_code` is not "USD" or "JPY", or it changes without `months`.
+        - IMMUTABLE_FIELD: the update changes `vendor`, `level` or `target_id`.
+        - INVALID_ARGUMENT: an unknown `update_mask` path or any other malformed field.
+        - PermissionDenied:
+        - WAVE_USER_REQUIRED: the caller is not a Wave user (for example, a Ripple token).
+        - PERMISSION_CHECK_FAILED: the caller's permissions could not be read.
+        - NotFound:
+        - BUDGET_PERIOD_NOT_FOUND: no such budget for the caller, or it is outside the caller's role
+        scope.
+        - AlreadyExists:
+        - BUDGET_PERIOD_OVERLAP: another budget for the same target shares a month.
+        - Aborted:
+        - BUDGET_PERIOD_CHANGED: `budget_period.etag` does not match the stored budget.
+        - Internal:
+        - INTERNAL: unexpected failure.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def DeleteBudgetPeriod(self, request, context):
+        """Wave only. Deletes one of the caller's budgets.
+        When `etag` is set and the budget has changed since, the call fails with Aborted. Over REST,
+        send it as the `etag` query parameter.
+
+        Errors carry ErrorInfo as described in ListBudgetPeriods.
+
+        [ERRORS]
+        - InvalidArgument:
+        - INVALID_ARGUMENT: `id` is empty or malformed.
+        - PermissionDenied:
+        - WAVE_USER_REQUIRED: the caller is not a Wave user (for example, a Ripple token).
+        - PERMISSION_CHECK_FAILED: the caller's permissions could not be read.
+        - NotFound:
+        - BUDGET_PERIOD_NOT_FOUND: no such budget for the caller, or it is outside the caller's role
+        scope.
+        - Aborted:
+        - BUDGET_PERIOD_CHANGED: `etag` does not match the stored budget.
+        - Internal:
+        - INTERNAL: unexpected failure.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def GetUtilization(self, request, context):
         """Get the utilization details for an organization (or MSP).
         """
@@ -1320,6 +1499,31 @@ def add_CostServicer_to_server(servicer, server):
                     servicer.ListBillingGroupExchangeRates,
                     request_deserializer=cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesRequest.FromString,
                     response_serializer=cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesResponse.SerializeToString,
+            ),
+            'ListBudgetPeriods': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListBudgetPeriods,
+                    request_deserializer=cost_dot_v1_dot_cost__pb2.ListBudgetPeriodsRequest.FromString,
+                    response_serializer=cost_dot_v1_dot_cost__pb2.ListBudgetPeriodsResponse.SerializeToString,
+            ),
+            'GetBudgetPeriod': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetBudgetPeriod,
+                    request_deserializer=cost_dot_v1_dot_cost__pb2.GetBudgetPeriodRequest.FromString,
+                    response_serializer=cost_dot_v1_dot_cost__pb2.BudgetPeriod.SerializeToString,
+            ),
+            'CreateBudgetPeriod': grpc.unary_unary_rpc_method_handler(
+                    servicer.CreateBudgetPeriod,
+                    request_deserializer=cost_dot_v1_dot_cost__pb2.CreateBudgetPeriodRequest.FromString,
+                    response_serializer=cost_dot_v1_dot_cost__pb2.BudgetPeriod.SerializeToString,
+            ),
+            'UpdateBudgetPeriod': grpc.unary_unary_rpc_method_handler(
+                    servicer.UpdateBudgetPeriod,
+                    request_deserializer=cost_dot_v1_dot_cost__pb2.UpdateBudgetPeriodRequest.FromString,
+                    response_serializer=cost_dot_v1_dot_cost__pb2.BudgetPeriod.SerializeToString,
+            ),
+            'DeleteBudgetPeriod': grpc.unary_unary_rpc_method_handler(
+                    servicer.DeleteBudgetPeriod,
+                    request_deserializer=cost_dot_v1_dot_cost__pb2.DeleteBudgetPeriodRequest.FromString,
+                    response_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
             ),
             'GetUtilization': grpc.unary_unary_rpc_method_handler(
                     servicer.GetUtilization,
@@ -3079,6 +3283,141 @@ class Cost:
             '/blueapi.cost.v1.Cost/ListBillingGroupExchangeRates',
             cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesRequest.SerializeToString,
             cost_dot_v1_dot_cost__pb2.ListBillingGroupExchangeRatesResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListBudgetPeriods(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/blueapi.cost.v1.Cost/ListBudgetPeriods',
+            cost_dot_v1_dot_cost__pb2.ListBudgetPeriodsRequest.SerializeToString,
+            cost_dot_v1_dot_cost__pb2.ListBudgetPeriodsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetBudgetPeriod(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/blueapi.cost.v1.Cost/GetBudgetPeriod',
+            cost_dot_v1_dot_cost__pb2.GetBudgetPeriodRequest.SerializeToString,
+            cost_dot_v1_dot_cost__pb2.BudgetPeriod.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CreateBudgetPeriod(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/blueapi.cost.v1.Cost/CreateBudgetPeriod',
+            cost_dot_v1_dot_cost__pb2.CreateBudgetPeriodRequest.SerializeToString,
+            cost_dot_v1_dot_cost__pb2.BudgetPeriod.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def UpdateBudgetPeriod(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/blueapi.cost.v1.Cost/UpdateBudgetPeriod',
+            cost_dot_v1_dot_cost__pb2.UpdateBudgetPeriodRequest.SerializeToString,
+            cost_dot_v1_dot_cost__pb2.BudgetPeriod.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DeleteBudgetPeriod(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/blueapi.cost.v1.Cost/DeleteBudgetPeriod',
+            cost_dot_v1_dot_cost__pb2.DeleteBudgetPeriodRequest.SerializeToString,
+            google_dot_protobuf_dot_empty__pb2.Empty.FromString,
             options,
             channel_credentials,
             insecure,
